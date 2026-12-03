@@ -111,7 +111,7 @@ export const ui: Record<
           },
           {
             title: 'Keep something readable.',
-            body: 'One Markdown note per day stays useful in a vault or text editor. Monthly JSON keeps the raw samples.',
+            body: 'One Markdown note per day stays useful in a vault or text editor. Monthly JSON keeps the raw samples. If you prefer CSV, turn it on in Settings to get the same samples, one per row.',
           },
         ],
         markdownLabel: 'Example daily note exported by Vital Courier',
@@ -191,7 +191,7 @@ export const ui: Record<
           },
           {
             title: 'Guarde algo legível.',
-            body: 'Uma nota Markdown por dia continua útil em um cofre ou editor de texto. O JSON mensal guarda as amostras brutas.',
+            body: 'Uma nota Markdown por dia continua útil em um cofre ou editor de texto. O JSON mensal guarda as amostras brutas. Se preferir CSV, ative-o nos Ajustes para ter as mesmas amostras, uma por linha.',
           },
         ],
         markdownLabel: 'Exemplo de nota diária exportada pelo Vital Courier',
