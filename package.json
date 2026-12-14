@@ -16,7 +16,7 @@
     "test": "TZ=America/Los_Angeles astro build && vitest run"
   },
   "dependencies": {
-    "astro": "7.4.13"
+    "astro": "7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -27,14 +27,14 @@
     "eslint": "10.16.0",
     "eslint-plugin-astro": "3.2.3",
     "mdast-util-from-markdown": "2.1.0",
-    "node-html-parser": "9.0.7",
-    "prettier": "3.10.1",
+    "node-html-parser": "9.0.15",
+    "prettier": "3.10.2",
     "prettier-plugin-astro": "1.1.2",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.75.0",
     "vitest": "5.1.2",
-    "wrangler": "4.169.1",
+    "wrangler": "4.171.1",
     "yaml": "2.9.1"
   },
   "allowScripts": {
