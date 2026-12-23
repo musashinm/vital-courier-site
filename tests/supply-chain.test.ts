@@ -189,12 +189,17 @@ describe('npm lockfile', () => {
     return 0;
   }
 
+  // Every locked copy of a package, nested or top-level.
+  function lockedCopies(name: string): [string, YamlRecord][] {
+    return Object.entries(lockedPackages).filter(([path]) =>
+      path.endsWith(`node_modules/${name}`),
+    );
+  }
+
   it.each(SECURITY_OVERRIDES)(
     'locks every $dependency at $fixedVersion or later',
     ({ dependency, fixedVersion }) => {
-      const lockedEntries = Object.entries(lockedPackages).filter(([path]) =>
-        path.endsWith(`node_modules/${dependency}`),
-      );
+      const lockedEntries = lockedCopies(dependency);
       expect(lockedEntries.length).toBeGreaterThan(0);
       for (const [, entry] of lockedEntries) {
         expect(
@@ -209,22 +214,27 @@ describe('npm lockfile', () => {
     ({ dependent, dependency, fixedVersion }) => {
       // If the dependent is ever dropped or stops depending on the package,
       // update these entries together with the override.
-      const dependentEntry = lockedPackages[`node_modules/${dependent}`];
-      expect(dependentEntry).toBeDefined();
-      const declaredDependencies = dependentEntry?.dependencies as
-        Record<string, string> | undefined;
-      const declaredSpec = declaredDependencies?.[dependency];
-      expect(declaredSpec).toBeDefined();
+      const dependentEntries = lockedCopies(dependent);
+      expect(dependentEntries.length).toBeGreaterThan(0);
 
       // Minimum version of a plain x.y.z, or one prefixed by ^, ~, >= or =.
       // Anything else (ranges, prereleases, tags) is unparseable and counts as
       // needing the override (fail-safe).
-      const minimumVersion = /^(?:\^|~|>=|=)?\s*(\d+\.\d+\.\d+)$/.exec(
-        declaredSpec as string,
-      )?.[1];
-      const declaresFixedVersion =
-        minimumVersion !== undefined &&
-        compareVersions(minimumVersion, fixedVersion) >= 0;
+      const declaresFixedVersion = dependentEntries
+        .map(([, entry]) => {
+          const declaredDependencies = entry.dependencies as
+            Record<string, string> | undefined;
+          const declaredSpec = declaredDependencies?.[dependency];
+          expect(declaredSpec).toBeDefined();
+          const minimumVersion = /^(?:\^|~|>=|=)?\s*(\d+\.\d+\.\d+)$/.exec(
+            declaredSpec as string,
+          )?.[1];
+          return (
+            minimumVersion !== undefined &&
+            compareVersions(minimumVersion, fixedVersion) >= 0
+          );
+        })
+        .every(Boolean);
       if (declaresFixedVersion) return;
 
       const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
