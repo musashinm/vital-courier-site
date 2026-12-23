@@ -17,9 +17,9 @@ Source for [vitalcourier.app](https://vitalcourier.app), the site for the Vital 
 
 - Node 24, from `.nvmrc`. The `engines` field in `package.json` allows `^22.23.4 || ^24.16.0 || >=26.3.0`.
 - npm. The `allowScripts` field in `package.json` approves install scripts for `esbuild` and `workerd` only.
-- `overrides` in `package.json` forces patched versions of transitive packages whose parents still ask for vulnerable ones. `npm ci` honors them. Dependabot can't move these pins. For a new alert on one of them, bump the version by hand in `package.json` and regenerate the lockfile. Then update `tests/supply-chain.test.ts` and the list below.
-  - `postcss-selector-parser` 7.1.8 under `@tailwindcss/typography`, whose 0.5.20 release pins 6.0.10 (GHSA-rj75-hqrm-r3gf, GHSA-67xj-gfww-g738). Remove it once this site uses a typography release that depends on 7.1.8 or later, then regenerate the lockfile.
-  - `css-what` 8.1.0 and `css-select` 7.0.0 under `svgo`, whose 4.1.0 release asks for `^7.0.0` and `^6.0.0` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff). The advisories are for `css-what`. `css-select` 7.0.0 is there because 6.0.0 only accepts `css-what` 7. An override can go once the `svgo` release Astro uses asks for that package at the listed version or later. Dropping the `css-select` one on its own is only safe if `svgo` itself asks for 7.0.0 or later. Regenerate the lockfile after removing either.
+- `overrides` in `package.json` forces patched versions of transitive packages whose parents still ask for vulnerable ones. `npm ci` honors them. Dependabot can't move these pins. For a new alert on one of them, bump the version by hand in `package.json` and regenerate `package-lock.json`. Then update `tests/supply-chain.test.ts` and the list below in `README.md`. An override can go once every locked copy of its parent package asks for the pinned package at the listed version or later. Regenerate `package-lock.json` after removing one.
+  - `postcss-selector-parser` 7.1.8 under `@tailwindcss/typography`, whose 0.5.20 release pins 6.0.10 (GHSA-rj75-hqrm-r3gf, GHSA-67xj-gfww-g738).
+  - `css-what` 8.1.0 and `css-select` 7.0.0 under `svgo`, whose 4.1.0 release asks for `^7.0.0` and `^6.0.0` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff). The advisories are for `css-what`. `css-select` 7.0.0 is there because 6.0.0 only accepts `css-what` 7.
 - Docker (optional), only for the container workflow in [Docker](#docker).
 
 ## Getting started

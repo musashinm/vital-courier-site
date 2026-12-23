@@ -212,29 +212,29 @@ describe('npm lockfile', () => {
   it.each(SECURITY_OVERRIDES)(
     'overrides $dependency under $dependent while it asks for an older one',
     ({ dependent, dependency, fixedVersion }) => {
-      // If the dependent is ever dropped or stops depending on the package,
-      // update these entries together with the override.
-      const dependentEntries = lockedCopies(dependent);
-      expect(dependentEntries.length).toBeGreaterThan(0);
+      // Only copies that declare the package matter. If none does, or the
+      // dependent is dropped, update these entries together with the override.
+      const declaredSpecs = lockedCopies(dependent)
+        .map(([, entry]) => {
+          const declaredDependencies = entry.dependencies as
+            Record<string, string> | undefined;
+          return declaredDependencies?.[dependency];
+        })
+        .filter((spec) => spec !== undefined);
+      expect(declaredSpecs.length).toBeGreaterThan(0);
 
       // Minimum version of a plain x.y.z, or one prefixed by ^, ~, >= or =.
       // Anything else (ranges, prereleases, tags) is unparseable and counts as
       // needing the override (fail-safe).
-      const declaresFixedVersion = dependentEntries
-        .map(([, entry]) => {
-          const declaredDependencies = entry.dependencies as
-            Record<string, string> | undefined;
-          const declaredSpec = declaredDependencies?.[dependency];
-          expect(declaredSpec).toBeDefined();
-          const minimumVersion = /^(?:\^|~|>=|=)?\s*(\d+\.\d+\.\d+)$/.exec(
-            declaredSpec as string,
-          )?.[1];
-          return (
-            minimumVersion !== undefined &&
-            compareVersions(minimumVersion, fixedVersion) >= 0
-          );
-        })
-        .every(Boolean);
+      const declaresFixedVersion = declaredSpecs.every((spec) => {
+        const minimumVersion = /^(?:\^|~|>=|=)?\s*(\d+\.\d+\.\d+)$/.exec(
+          spec,
+        )?.[1];
+        return (
+          minimumVersion !== undefined &&
+          compareVersions(minimumVersion, fixedVersion) >= 0
+        );
+      });
       if (declaresFixedVersion) return;
 
       const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
