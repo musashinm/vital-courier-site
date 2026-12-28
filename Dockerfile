@@ -4,8 +4,8 @@
 # The base must be glibc, not Alpine: workerd (behind `npm run preview`) ships
 # no musl build, so npm installs the glibc binary on Alpine and it then fails
 # at exec. The image runs Node 24 to match .nvmrc. The digest pins the exact
-# multi-arch image. Dependabot checks it weekly but hasn't opened a PR for it
-# so far, so bump it by hand when a Node CVE matters.
+# multi-arch image. Dependabot checks it weekly with a 7-day cooldown, so bump
+# it by hand when a Node CVE can't wait.
 FROM node:24.24.0-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 
 # workerd (behind `npm run preview`) loads the system CA store at startup and
